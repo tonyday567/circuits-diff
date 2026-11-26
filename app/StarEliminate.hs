@@ -15,7 +15,7 @@ import Circuit.Diff.Evidence
     withStarChannelDiff,
   )
 import Circuit.Diff.Star (solveStarBody)
-import Circuit.Step (Step (..))
+import Circuit.Channel (Step (..))
 import Circuit.Pullback (Pullback (..))
 import NumHask.Algebra.Additive qualified as NHA
 import NumHask.Algebra.Multiplicative qualified as NHM

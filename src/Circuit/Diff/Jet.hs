@@ -37,7 +37,7 @@ module Circuit.Diff.Jet
 where
 
 import Circuit.Diff (Diff, runDiff)
-import Circuit.Machine qualified as CP (MooreT, moore, scan)
+import Circuit.Channel qualified as CP (Channel (..), Moore, scanM)
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..), sum)
 import NumHask.Algebra.Field (ExpField (..), TrigField (..))
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..))
@@ -140,18 +140,15 @@ instance (Additive a, Multiplicative a) => Multiplicative (Jet a) where
 recipTailProcess ::
   (Subtractive a, Divisive a) =>
   a ->
-  CP.MooreT (,) (->) a a
+  CP.Moore (,) ([a], [a]) (->) a a
 recipTailProcess u0 =
-  CP.moore inject step extract
+  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
   where
-    v0 = recip u0
-    inject u = step ([v0], []) u
     step (vs, us) u =
       let k = length vs
           us' = us ++ [u]
           vk = negate (sum [us' !! (i - 1) * vs !! (k - i) | i <- [1 .. k]]) / u0
        in (vs ++ [vk], us')
-    extract (vs, _) = last vs
 
 -- | Reciprocal series as a coinductive stream.
 --
@@ -163,7 +160,7 @@ recipSeries ::
   a ->
   [a] ->
   [a]
-recipSeries u0 us = recip u0 : CP.scan (recipTailProcess u0) us
+recipSeries u0 us = recip u0 : drop 1 (CP.scanM ([recip u0], []) (recipTailProcess u0) us)
 
 instance
   (Additive a, Subtractive a, Multiplicative a, Divisive a) =>
@@ -211,13 +208,10 @@ scale s (Jet cs) = Jet (map (s *) cs)
 sinCosTailProcess ::
   (TrigField a, FromInteger a) =>
   a ->
-  CP.MooreT (,) (->) a (a, a)
-sinCosTailProcess u0 =
-  CP.moore inject step extract
+  CP.Moore (,) ([a], [a], [a]) (->) a (a, a)
+sinCosTailProcess _ =
+  CP.Channel (uncurry step) (\(ss, cs, _) -> ((), (last ss, last cs)))
   where
-    s0 = sin u0
-    c0 = cos u0
-    inject u = step ([s0], [c0], []) u
     step (ss, cs, us) u =
       let k = length ss
           us' = us ++ [u]
@@ -227,7 +221,6 @@ sinCosTailProcess u0 =
           sk = (one / m') * sSum
           ck = negate (one / m') * cSum
        in (ss ++ [sk], cs ++ [ck], us')
-    extract (ss, cs, _) = (last ss, last cs)
 
 -- | Simultaneously compute the Taylor coefficients of sin(u) and cos(u)
 -- around a primal point @u0@.
@@ -237,7 +230,7 @@ sinCosSeries ::
   [a] ->
   (Jet a, Jet a)
 sinCosSeries u0 us =
-  let pairs = (sin u0, cos u0) : CP.scan (sinCosTailProcess u0) us
+  let pairs = (sin u0, cos u0) : drop 1 (CP.scanM ([sin u0], [cos u0], []) (sinCosTailProcess u0) us)
       (ss, cs) = unzip pairs
    in (Jet ss, Jet cs)
 
@@ -250,20 +243,18 @@ sinCosSeries u0 us =
 sqrtTailProcess ::
   (ExpField a) =>
   a ->
-  CP.MooreT (,) (->) a a
+  CP.Moore (,) ([a], [a]) (->) a a
 sqrtTailProcess u0 =
-  CP.moore inject step extract
+  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
   where
     v0 = sqrt u0
     twoV0 = v0 + v0
-    inject u = step ([v0], []) u
     step (vs, us) u =
       let k = length vs
           us' = us ++ [u]
           inner = sum [vs !! i * vs !! (k - i) | i <- [1 .. k - 1]]
           vk = (us' !! (k - 1) - inner) / twoV0
        in (vs ++ [vk], us')
-    extract (vs, _) = last vs
 
 -- | Square-root series as a coinductive stream.
 sqrtSeries ::
@@ -271,7 +262,7 @@ sqrtSeries ::
   a ->
   [a] ->
   [a]
-sqrtSeries u0 us = sqrt u0 : CP.scan (sqrtTailProcess u0) us
+sqrtSeries u0 us = sqrt u0 : drop 1 (CP.scanM ([sqrt u0], []) (sqrtTailProcess u0) us)
 
 instance (FromInteger a) => FromInteger (Jet a) where
   fromInteger n = Jet [fromInteger n]
@@ -285,12 +276,10 @@ instance (FromInteger a) => FromInteger (Jet a) where
 expTailProcess ::
   (ExpField a, FromInteger a) =>
   a ->
-  CP.MooreT (,) (->) a a
-expTailProcess u0 =
-  CP.moore inject step extract
+  CP.Moore (,) ([a], [a]) (->) a a
+expTailProcess _ =
+  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
   where
-    v0 = exp u0
-    inject u = step ([v0], []) u
     step (vs, us) u =
       let m = length vs
           us' = us ++ [u]
@@ -302,7 +291,6 @@ expTailProcess u0 =
                 | j <- [0 .. m - 1]
                 ]
        in (vs ++ [vm], us')
-    extract (vs, _) = last vs
 
 -- | Exponential series as a coinductive stream.
 expSeries ::
@@ -310,7 +298,7 @@ expSeries ::
   a ->
   [a] ->
   [a]
-expSeries u0 us = exp u0 : CP.scan (expTailProcess u0) us
+expSeries u0 us = exp u0 : drop 1 (CP.scanM ([exp u0], []) (expTailProcess u0) us)
 
 instance (Subtractive a, Divisive a, ExpField a, FromInteger a) => ExpField (Jet a) where
   exp (Jet []) = Jet []
