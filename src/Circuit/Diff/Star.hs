@@ -36,7 +36,7 @@ module Circuit.Diff.Star
   )
 where
 
-import Circuit.Bimonoid (Merge, MergeZero, Zero)
+import Circuit.Bimonoid (Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Channel (Step (..))
 import Circuit.Diff.Circuit (Diff (..), traceStarFrom)
@@ -182,15 +182,14 @@ traceStarMatrixD x0 n (Diff body) =
 -- are already pointwise pullbacks.)
 --
 -- These instances remain necessary because structural rows ('SigMerge', 'SigZero')
--- carry 'MergeT' / 'ZeroT' constraints that resolve to 'Merge' / 'Zero' on
--- the wiring arrow.  For 'Pullback FieldStar' those constraints bottom out in
--- 'Merge (->) FieldStar' and 'Zero (->) FieldStar'.  Deliberately orphan: this
--- module is the federation seam between @circuits@ and @numhask-free@.
-instance Circuit.Bimonoid.Merge (->) FieldStar where
-  merge (FieldStar x, FieldStar y) = FieldStar (x + y)
+-- carry 'MergeT' / 'ZeroT' constraints. For 'Pullback FieldStar' at the pair
+-- tensor those constraints bottom out here. Deliberately orphan: this module is
+-- the federation seam between @circuits@ and @numhask-free@.
+instance Circuit.Bimonoid.MergeT (,) (->) FieldStar where
+  mergeT (FieldStar x, FieldStar y) = FieldStar (x + y)
 
-instance Circuit.Bimonoid.Zero (->) FieldStar where
-  zero _ = FieldStar 0
+instance Circuit.Bimonoid.ZeroT (,) (->) FieldStar where
+  zeroT _ = FieldStar 0
 
 -- | Solve one affine body in closed form.
 --

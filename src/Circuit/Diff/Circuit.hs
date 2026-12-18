@@ -27,7 +27,7 @@ module Circuit.Diff.Circuit
   )
 where
 
-import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
+import Circuit.Bimonoid (CopyT (..), DiscardT (..), Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff (..), Diff', runDiff)
@@ -40,7 +40,7 @@ import NumHask.Algebra.Ring qualified as NHR
 import Prelude hiding (id, (.))
 
 -- $setup
--- >>> import Circuit.Bimonoid (Copy (..), Merge (..))
+-- >>> import Circuit.Bimonoid (Copy, copy, Merge, merge)
 -- >>> import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor)
 
 -- | 'Circuit.Category.Category' for 'Diff'.
@@ -206,30 +206,30 @@ instance Trace Either (Diff p) where
 -- | Copy in D: the pullback is 'merge' (fan-in on the backward pass).
 --
 -- >>> import Circuit.Tensor (Symmetric(..))
--- >>> import Circuit.Bimonoid (Copy(..), Merge(..))
+-- >>> import Circuit.Bimonoid (Copy, copy, Merge, merge)
 -- >>> let (_, pb) = runDiff (copy :: Diff' Int (Int, Int)) 5
 -- >>> pb (1, 2)
 -- 3
-instance (Merge (->) a) => Copy (Diff p) a where
-  copy = Diff (\a -> ((a, a), CB.merge))
-  {-# INLINE copy #-}
+instance (Merge (->) a) => CopyT (,) (Diff p) a where
+  copyT = Diff (\a -> ((a, a), CB.merge))
+  {-# INLINE copyT #-}
 
-instance (Zero (->) a) => Discard (Diff p) a where
-  discard = Diff (const ((), \() -> CB.zero ()))
-  {-# INLINE discard #-}
+instance (Zero (->) a) => DiscardT (,) (Diff p) a where
+  discardT = Diff (const ((), \() -> CB.zero ()))
+  {-# INLINE discardT #-}
 
 -- | Add in D: the pullback is 'copy' (fan-out on the backward pass).
 --
 -- >>> let (_, pb) = runDiff (merge :: Diff' (Int, Int) Int) (3, 4)
 -- >>> pb 1
 -- (1,1)
-instance (Merge (->) a) => Merge (Diff p) a where
-  merge = Diff (\(a, b) -> (CB.merge (a, b), \d -> (d, d)))
-  {-# INLINE merge #-}
+instance (Merge (->) a) => MergeT (,) (Diff p) a where
+  mergeT = Diff (\(a, b) -> (CB.merge (a, b), \d -> (d, d)))
+  {-# INLINE mergeT #-}
 
-instance (Zero (->) a) => Zero (Diff p) a where
-  zero = Diff (\() -> (CB.zero (), const ()))
-  {-# INLINE zero #-}
+instance (Zero (->) a) => ZeroT (,) (Diff p) a where
+  zeroT = Diff (\() -> (CB.zero (), const ()))
+  {-# INLINE zeroT #-}
 
 -- | Monoidal product for Diff: independent wires, no additive constraint.
 --

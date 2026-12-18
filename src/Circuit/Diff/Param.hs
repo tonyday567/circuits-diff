@@ -38,7 +38,7 @@ module Circuit.Diff.Param
   )
 where
 
-import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
+import Circuit.Bimonoid (CopyT (..), DiscardT (..), Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff (..), runDiff)
@@ -49,7 +49,7 @@ import Prelude hiding (id, (.))
 -- $setup
 -- >>> import Circuit.Diff.Param
 -- >>> import Circuit.Category (Category (..))
--- >>> import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
+-- >>> import Circuit.Bimonoid (Copy, copy, Discard, discard, Merge, merge, MergeZero, Zero, zero)
 -- >>> import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor)
 -- >>> import Circuit.Diff (Diff (..), Diff', runDiff)
 -- >>> import Prelude hiding (id, (.))
@@ -209,13 +209,13 @@ instance (MergeZero (->) p) => Symmetric (,) (DiffP p) where
 -- >>> let (_, pb) = runDiffP copy () (5 :: Int)
 -- >>> pb (1, 2)
 -- (3,())
-instance (Merge (->) a, Zero (->) p) => Copy (DiffP p) a where
-  copy = DiffP $ \_ a -> ((a, a), \(da1, da2) -> (CB.merge (da1, da2), CB.zero ()))
-  {-# INLINE copy #-}
+instance (Merge (->) a, Zero (->) p) => CopyT (,) (DiffP p) a where
+  copyT = DiffP $ \_ a -> ((a, a), \(da1, da2) -> (CB.merge (da1, da2), CB.zero ()))
+  {-# INLINE copyT #-}
 
-instance (Zero (->) a, Zero (->) p) => Discard (DiffP p) a where
-  discard = DiffP $ \_ _ -> ((), const (CB.zero (), CB.zero ()))
-  {-# INLINE discard #-}
+instance (Zero (->) a, Zero (->) p) => DiscardT (,) (DiffP p) a where
+  discardT = DiffP $ \_ _ -> ((), const (CB.zero (), CB.zero ()))
+  {-# INLINE discardT #-}
 
 -- | Add in 'DiffP': forward add, backward copy.  The parameter gradient is
 -- zero because addition has no parameters.
@@ -223,13 +223,13 @@ instance (Zero (->) a, Zero (->) p) => Discard (DiffP p) a where
 -- >>> let (_, pb) = runDiffP merge () ((3, 4) :: (Int, Int))
 -- >>> pb 1
 -- ((1,1),())
-instance (Merge (->) a, Zero (->) p) => Merge (DiffP p) a where
-  merge = DiffP $ \_ (a, b) -> (CB.merge (a, b), \d -> ((d, d), CB.zero ()))
-  {-# INLINE merge #-}
+instance (Merge (->) a, Zero (->) p) => MergeT (,) (DiffP p) a where
+  mergeT = DiffP $ \_ (a, b) -> (CB.merge (a, b), \d -> ((d, d), CB.zero ()))
+  {-# INLINE mergeT #-}
 
-instance (Zero (->) a, Zero (->) p) => Zero (DiffP p) a where
-  zero = DiffP $ \_ () -> (CB.zero (), const ((), CB.zero ()))
-  {-# INLINE zero #-}
+instance (Zero (->) a, Zero (->) p) => ZeroT (,) (DiffP p) a where
+  zeroT = DiffP $ \_ () -> (CB.zero (), const ((), CB.zero ()))
+  {-# INLINE zeroT #-}
 
 ----------------------------------------------------------------------
 -- Wiring helpers
