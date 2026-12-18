@@ -75,7 +75,7 @@ library
     circuits >=0.3 && <0.4,
     circuits-mat >=0.1 && <0.2,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
 
 executable circuits-diff-axioma
   import: ghc-options-stanza
@@ -99,4 +99,4 @@ executable circuits-diff-axioma
     circuits-diff,
     circuits-mat,
     numhask >=0.14 && <0.15,
-    numhask-array >=0.3 && <0.4,
+    numhask-array >=0.12 && <0.13,
