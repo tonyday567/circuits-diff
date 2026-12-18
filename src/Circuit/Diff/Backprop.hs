@@ -36,9 +36,9 @@ import Circuit.Bimonoid
     ZeroT (..),
   )
 import Circuit.Category ((.))
+import Circuit.Channel (Step (..))
 import Circuit.Diff (Diff (..), Diff', runDiff)
 import Circuit.Diff.Circuit ()
-import Circuit.Channel (Step (..))
 import Circuit.Net (Net, SMC, SigPar (..), SigSwap (..), widen)
 import Circuit.Net qualified as SMC
 import Circuit.Pullback (Pullback (..))

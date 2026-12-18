@@ -5,6 +5,7 @@ module StarEliminate
 where
 
 import Circuit.Category ((.))
+import Circuit.Channel (Step (..))
 import Circuit.Diff.Backprop (linearizeBody)
 import Circuit.Diff.Circuit (Diff (..))
 import Circuit.Diff.Evidence
@@ -15,7 +16,6 @@ import Circuit.Diff.Evidence
     withStarChannelDiff,
   )
 import Circuit.Diff.Star (solveStarBody)
-import Circuit.Channel (Step (..))
 import Circuit.Pullback (Pullback (..))
 import NumHask.Algebra.Additive qualified as NHA
 import NumHask.Algebra.Multiplicative qualified as NHM

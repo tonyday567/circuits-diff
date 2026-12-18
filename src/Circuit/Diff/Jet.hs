@@ -36,8 +36,8 @@ module Circuit.Diff.Jet
   )
 where
 
-import Circuit.Diff (Diff, runDiff)
 import Circuit.Channel qualified as CP (Channel (..), Moore, scanM)
+import Circuit.Diff (Diff, runDiff)
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..), sum)
 import NumHask.Algebra.Field (ExpField (..), TrigField (..))
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..))

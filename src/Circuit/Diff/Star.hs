@@ -38,9 +38,9 @@ where
 
 import Circuit.Bimonoid (Merge, MergeZero, Zero)
 import Circuit.Bimonoid qualified as CB
+import Circuit.Channel (Step (..))
 import Circuit.Diff.Circuit (Diff (..), traceStarFrom)
 import Circuit.Diff.Evidence (StarChannel (..))
-import Circuit.Channel (Step (..))
 import Circuit.Mat.Dense (fromLists, matVec)
 import Circuit.Mat.Dense qualified as MD
 import Circuit.Pullback (Pullback (..))

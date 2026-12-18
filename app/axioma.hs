@@ -6,9 +6,9 @@ import Circuit (FreeTrace, Syntax (Lift))
 import Circuit qualified
 import Circuit.Bimonoid qualified as Bm
 import Circuit.Category ((.))
+import Circuit.Channel (Step (..))
 import Circuit.Diff.Backprop (linearizeAt, linearizeBody)
 import Circuit.Diff.Circuit (Diff (..), Diff', runDiff, traceNFrom)
-import Circuit.Channel (Step (..))
 import Circuit.Net (Net, widen)
 import Circuit.Net qualified as SMC
 import Circuit.Pullback (Pullback (..), evalPullback)

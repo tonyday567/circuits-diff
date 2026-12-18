@@ -17,9 +17,9 @@ import Circuit.Mat.Square (Square)
 import Data.Foldable (foldl')
 import Data.Proxy (Proxy (..))
 import GHC.TypeNats (KnownNat, natVal)
-import Harpie.Fixed (Array)
-import Harpie.Fixed qualified as F
-import Harpie.Shape (KnownNats)
+import NumHask.Array.Fixed (Array)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape (KnownNats)
 import NumHask.Prelude
 
 -- ---------------------------------------------------------------------------

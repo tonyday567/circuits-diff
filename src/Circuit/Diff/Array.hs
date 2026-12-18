@@ -1,7 +1,7 @@
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE RebindableSyntax #-}
 
--- | Array AD on top of 'Harpie.Fixed.Array' and 'Circuit.Mat.Square'.
+-- | Array AD on top of 'NumHask.Array.Fixed.Array' and 'Circuit.Mat.Square'.
 --
 -- This module provides:
 --
@@ -37,12 +37,12 @@ import Circuit.Mat.Square (Square)
 import Data.Foldable (foldl')
 import Data.Proxy (Proxy (..))
 import GHC.TypeNats (KnownNat)
-import Harpie.Fixed (Array)
-import Harpie.Fixed qualified as F
-import Harpie.Shape (KnownNats)
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..))
 import NumHask.Algebra.Field (ExpField (..), TrigField (..))
 import NumHask.Algebra.Multiplicative (Divisive (..), Multiplicative (..), recip)
+import NumHask.Array.Fixed (Array)
+import NumHask.Array.Fixed qualified as F
+import NumHask.Array.Shape (KnownNats)
 import NumHask.Data.Integral (FromInteger (..))
 import NumHask.Prelude
 
