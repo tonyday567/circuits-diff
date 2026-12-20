@@ -2,8 +2,6 @@
 
 module Main (main) where
 
-import Circuit (FreeTrace, Syntax (Lift))
-import Circuit qualified
 import Circuit.Bimonoid qualified as Bm
 import Circuit.Category ((.))
 import Circuit.Channel (Step (..))
@@ -14,6 +12,7 @@ import Circuit.Net qualified as SMC
 import Circuit.Pullback (Pullback (..), evalPullback)
 import Circuit.Syntax (Syntax (..), eval)
 import Circuit.Tensor (SemiTensor (..), Tensor)
+import Circuit.Trace (FreeTrace)
 import Circuit.Traced (Trace (..))
 import DiffCarrierTests (runDiffCarrierTests)
 import Kepler (runKeplerTests)
