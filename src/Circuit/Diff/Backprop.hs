@@ -39,9 +39,9 @@ import Circuit.Category ((.))
 import Circuit.Channel (Step (..))
 import Circuit.Diff (Diff (..), Diff', runDiff)
 import Circuit.Diff.Circuit ()
+import Circuit.Diff.Pullback (Pullback (..))
 import Circuit.Net (Net, SMC, SigPar (..), SigSwap (..), widen)
 import Circuit.Net qualified as SMC
-import Circuit.Pullback (Pullback (..))
 import Circuit.Syntax (SigCompose (..), Syntax (..), (:+:) (..))
 import Circuit.Tensor (Tensor)
 import NumHask.Prelude hiding ((.))
@@ -51,7 +51,7 @@ import NumHask.Prelude hiding ((.))
 -- >>> import Circuit.Diff
 -- >>> import Circuit.Bimonoid qualified as Bm
 -- >>> import Circuit.Net (Net, widen)
--- >>> import Circuit.Pullback (Pullback (..), evalPullback)
+-- >>> import Circuit.Diff.Pullback (Pullback (..), evalPullback)
 -- >>> import Circuit.Net qualified as SMC
 -- >>> import Circuit.Syntax (Layer (unit), Syntax (Lift))
 -- >>> import Circuit.Tensor (SemiTensor (..), Tensor)
@@ -74,7 +74,7 @@ import NumHask.Prelude hiding ((.))
 -- and returns both the output value and a 'Net Pullback' whose wires
 -- are those pointwise pullbacks composed in reverse order.
 --
--- Use 'Circuit.Pullback.evalPullback' to evaluate the resulting net
+-- Use 'Circuit.Diff.Pullback.evalPullback' to evaluate the resulting net
 -- at a single output cotangent.
 --
 -- >>> let sq = Diff (\x -> (x * x, \d -> 2 * x * d)) :: Diff' Double Double

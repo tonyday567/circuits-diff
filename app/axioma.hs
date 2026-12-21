@@ -7,9 +7,9 @@ import Circuit.Category ((.))
 import Circuit.Channel (Step (..))
 import Circuit.Diff.Backprop (linearizeAt, linearizeBody)
 import Circuit.Diff.Circuit (Diff (..), Diff', runDiff, traceNFrom)
+import Circuit.Diff.Pullback (Pullback (..), evalPullback)
 import Circuit.Net (Net, widen)
 import Circuit.Net qualified as SMC
-import Circuit.Pullback (Pullback (..), evalPullback)
 import Circuit.Syntax (Syntax (..), eval)
 import Circuit.Tensor (SemiTensor (..), Tensor)
 import Circuit.Trace (FreeTrace)
@@ -20,6 +20,7 @@ import MatrixStar (runMatrixStarTests)
 import MetricAdjoint (runMetricAdjointTests)
 import NumHask.Prelude hiding ((.))
 import Operators (runOperatorTests)
+import Pullback (runPullbackTests)
 import StarEliminate (runStarEliminateTests)
 import StreamTower (runStreamTowerTests)
 import System.Exit (exitFailure)
@@ -143,3 +144,4 @@ main = do
   runOperatorTests
   runStreamTowerTests
   runTensorTests
+  runPullbackTests
