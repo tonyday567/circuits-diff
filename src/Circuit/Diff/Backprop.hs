@@ -26,15 +26,12 @@ module Circuit.Diff.Backprop
 where
 
 import Circuit.Bimonoid
-  ( CopyT (..),
-    DiscardT (..),
-    MergeT (..),
-    SigCopy (..),
+  ( SigCopy (..),
     SigDiscard (..),
     SigMerge (..),
     SigZero (..),
-    ZeroT (..),
   )
+import Circuit.Bimonoid qualified as Bm
 import Circuit.Category ((.))
 import Circuit.Channel (Step (..))
 import Circuit.Diff (Diff (..), Diff', runDiff)
@@ -78,8 +75,8 @@ import NumHask.Prelude hiding ((.))
 -- at a single output cotangent.
 --
 -- >>> let sq = Diff (\x -> (x * x, \d -> 2 * x * d)) :: Diff' Double Double
--- >>> let copyN = unit (Bm.copyT @(,) @Diff' @Double) :: Net (,) Diff' Double (Double, Double)
--- >>> let plusN = unit (Bm.mergeT @(,) @Diff' @Double) :: Net (,) Diff' (Double, Double) Double
+-- >>> let copyN = unit (Bm.copy @(,) @Diff' @Double) :: Net (,) Diff' Double (Double, Double)
+-- >>> let plusN = unit (Bm.merge @(,) @Diff' @Double) :: Net (,) Diff' (Double, Double) Double
 -- >>> let parN = widen (tensor (Lift sq) (Lift sq)) :: Net (,) Diff' (Double, Double) (Double, Double)
 -- >>> let n = plusN . parN . copyN :: Net (,) Diff' Double Double
 -- >>> let (y, g) = linearizeAt n 3.0
@@ -135,16 +132,16 @@ linearizeNet n a = case n of
       let (u, v) = a
        in ((v, u), Oper (R (R (L SigSwap))))
     R (R (R (L SigCopy))) ->
-      let (out, pb) = runDiff (copyT @(,) @(Diff p)) a
+      let (out, pb) = runDiff (Bm.copy @(,) @(Diff p)) a
        in (out, Lift (Pullback pb))
     R (R (R (R (L SigDiscard)))) ->
-      let (out, pb) = runDiff (discardT @(,) @(Diff p)) a
+      let (out, pb) = runDiff (Bm.discard @(,) @(Diff p)) a
        in (out, Lift (Pullback pb))
     R (R (R (R (R (L SigMerge))))) ->
-      let (out, pb) = runDiff (mergeT @(,) @(Diff p)) a
+      let (out, pb) = runDiff (Bm.merge @(,) @(Diff p)) a
        in (out, Lift (Pullback pb))
     R (R (R (R (R (R SigZero))))) ->
-      let (out, pb) = runDiff (zeroT @(,) @(Diff p)) ()
+      let (out, pb) = runDiff (Bm.zero @(,) @(Diff p)) ()
        in (out, Lift (Pullback pb))
 
 -- | Pointwise linearization over the core 'Step' language.

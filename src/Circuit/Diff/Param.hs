@@ -38,7 +38,7 @@ module Circuit.Diff.Param
   )
 where
 
-import Circuit.Bimonoid (CopyT (..), DiscardT (..), Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
+import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff (..), runDiff)
@@ -49,7 +49,7 @@ import Prelude hiding (id, (.))
 -- $setup
 -- >>> import Circuit.Diff.Param
 -- >>> import Circuit.Category (Category (..))
--- >>> import Circuit.Bimonoid (Copy, copy, Discard, discard, Merge, merge, MergeZero, Zero, zero)
+-- >>> import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
 -- >>> import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor)
 -- >>> import Circuit.Diff (Diff (..), Diff', runDiff)
 -- >>> import Prelude hiding (id, (.))
@@ -96,7 +96,7 @@ toPrim (DiffP f) = TensorPrim (\p a -> fst (f p a)) (\p a db -> snd (f p a) db)
 -- @p@.
 --
 -- Identity returns a zero parameter gradient.  This instance needs
--- @MergeZero (->) p@ because the parameter type must supply both @zero@ (for
+-- @MergeZero (,) (->) p@ because the parameter type must supply both @zero@ (for
 -- 'id') and @merge@ (for composing gradients).
 --
 -- >>> let inc = DiffP (\() x -> (x + 1, \dy -> (dy, ()))) :: DiffP () Int Int
@@ -118,8 +118,8 @@ toPrim (DiffP f) = TensorPrim (\p a -> fst (f p a)) (\p a db -> snd (f p a) db)
 -- 26
 -- >>> pb 1
 -- (2,3)
-instance (MergeZero (->) p) => Category (DiffP p) where
-  id = DiffP $ \_ a -> (a, (,CB.zero ()))
+instance (MergeZero (,) (->) p) => Category (DiffP p) where
+  id = DiffP $ \_ a -> (a, (,CB.zero @(,) ()))
   {-# INLINE id #-}
 
   DiffP f . DiffP g = DiffP $ \p a ->
@@ -139,18 +139,18 @@ instance (MergeZero (->) p) => Category (DiffP p) where
 
 -- | Structural associator for nested pairs.  No parameters are touched.
 --
--- The superclass 'Category (DiffP p)' requires 'MergeZero (->) p', so the
+-- The superclass 'Category (DiffP p)' requires 'MergeZero (,) (->) p', so the
 -- instance carries the same constraint even though the structural maps
 -- themselves ignore the parameter.
-instance (MergeZero (->) p) => Assoc (,) (DiffP p) where
-  assoc = DiffP $ \_ ((a, b), c) -> ((a, (b, c)), \(da, (db, dc)) -> (((da, db), dc), CB.zero ()))
+instance (MergeZero (,) (->) p) => Assoc (,) (DiffP p) where
+  assoc = DiffP $ \_ ((a, b), c) -> ((a, (b, c)), \(da, (db, dc)) -> (((da, db), dc), CB.zero @(,) ()))
   {-# INLINE assoc #-}
 
-  assoc' = DiffP $ \_ (a, (b, c)) -> (((a, b), c), \((da, db), dc) -> ((da, (db, dc)), CB.zero ()))
+  assoc' = DiffP $ \_ (a, (b, c)) -> (((a, b), c), \((da, db), dc) -> ((da, (db, dc)), CB.zero @(,) ()))
   {-# INLINE assoc' #-}
 
-instance (MergeZero (->) p) => OuterSwap (,) (DiffP p) where
-  outerSwap = DiffP $ \_ (a, (b, c)) -> ((b, (a, c)), \(db, (da, dc)) -> ((da, (db, dc)), CB.zero ()))
+instance (MergeZero (,) (->) p) => OuterSwap (,) (DiffP p) where
+  outerSwap = DiffP $ \_ (a, (b, c)) -> ((b, (a, c)), \(db, (da, dc)) -> ((da, (db, dc)), CB.zero @(,) ()))
   {-# INLINE outerSwap #-}
 
 ----------------------------------------------------------------------
@@ -171,17 +171,17 @@ instance (MergeZero (->) p) => OuterSwap (,) (DiffP p) where
 -- (4,8)
 -- >>> pb (1, 1)
 -- ((1,2),())
-instance (MergeZero (->) p) => Unital (,) (DiffP p) where
-  unitl = DiffP $ \_ ((), a) -> (a, \da -> (((), da), CB.zero ()))
+instance (MergeZero (,) (->) p) => Unital (,) (DiffP p) where
+  unitl = DiffP $ \_ ((), a) -> (a, \da -> (((), da), CB.zero @(,) ()))
   {-# INLINE unitl #-}
-  unitl' = DiffP $ \_ a -> (((), a), \((), da) -> (da, CB.zero ()))
+  unitl' = DiffP $ \_ a -> (((), a), \((), da) -> (da, CB.zero @(,) ()))
   {-# INLINE unitl' #-}
-  unitr = DiffP $ \_ (a, ()) -> (a, \da -> ((da, ()), CB.zero ()))
+  unitr = DiffP $ \_ (a, ()) -> (a, \da -> ((da, ()), CB.zero @(,) ()))
   {-# INLINE unitr #-}
-  unitr' = DiffP $ \_ a -> ((a, ()), \(da, ()) -> (da, CB.zero ()))
+  unitr' = DiffP $ \_ a -> ((a, ()), \(da, ()) -> (da, CB.zero @(,) ()))
   {-# INLINE unitr' #-}
 
-instance (MergeZero (->) p) => SemiTensor (,) (DiffP p) where
+instance (MergeZero (,) (->) p) => SemiTensor (,) (DiffP p) where
   tensor (DiffP f) (DiffP g) = DiffP $ \p (a, c) ->
     let (b, fBack) = f p a
         (d, gBack) = g p c
@@ -193,10 +193,10 @@ instance (MergeZero (->) p) => SemiTensor (,) (DiffP p) where
         )
   {-# INLINE tensor #-}
 
-instance (MergeZero (->) p) => Tensor (,) (DiffP p)
+instance (MergeZero (,) (->) p) => Tensor (,) (DiffP p)
 
-instance (MergeZero (->) p) => Symmetric (,) (DiffP p) where
-  braid = DiffP $ \_ (a, b) -> ((b, a), \(db, da) -> ((da, db), CB.zero ()))
+instance (MergeZero (,) (->) p) => Symmetric (,) (DiffP p) where
+  braid = DiffP $ \_ (a, b) -> ((b, a), \(db, da) -> ((da, db), CB.zero @(,) ()))
   {-# INLINE braid #-}
 
 ----------------------------------------------------------------------
@@ -209,13 +209,13 @@ instance (MergeZero (->) p) => Symmetric (,) (DiffP p) where
 -- >>> let (_, pb) = runDiffP copy () (5 :: Int)
 -- >>> pb (1, 2)
 -- (3,())
-instance (Merge (->) a, Zero (->) p) => CopyT (,) (DiffP p) a where
-  copyT = DiffP $ \_ a -> ((a, a), \(da1, da2) -> (CB.merge (da1, da2), CB.zero ()))
-  {-# INLINE copyT #-}
+instance (Merge (,) (->) a, Zero (,) (->) p) => Copy (,) (DiffP p) a where
+  copy = DiffP $ \_ a -> ((a, a), \(da1, da2) -> (CB.merge (da1, da2), CB.zero @(,) ()))
+  {-# INLINE copy #-}
 
-instance (Zero (->) a, Zero (->) p) => DiscardT (,) (DiffP p) a where
-  discardT = DiffP $ \_ _ -> ((), const (CB.zero (), CB.zero ()))
-  {-# INLINE discardT #-}
+instance (Zero (,) (->) a, Zero (,) (->) p) => Discard (,) (DiffP p) a where
+  discard = DiffP $ \_ _ -> ((), const (CB.zero @(,) (), CB.zero @(,) ()))
+  {-# INLINE discard #-}
 
 -- | Add in 'DiffP': forward add, backward copy.  The parameter gradient is
 -- zero because addition has no parameters.
@@ -223,13 +223,13 @@ instance (Zero (->) a, Zero (->) p) => DiscardT (,) (DiffP p) a where
 -- >>> let (_, pb) = runDiffP merge () ((3, 4) :: (Int, Int))
 -- >>> pb 1
 -- ((1,1),())
-instance (Merge (->) a, Zero (->) p) => MergeT (,) (DiffP p) a where
-  mergeT = DiffP $ \_ (a, b) -> (CB.merge (a, b), \d -> ((d, d), CB.zero ()))
-  {-# INLINE mergeT #-}
+instance (Merge (,) (->) a, Zero (,) (->) p) => Merge (,) (DiffP p) a where
+  merge = DiffP $ \_ (a, b) -> (CB.merge (a, b), \d -> ((d, d), CB.zero @(,) ()))
+  {-# INLINE merge #-}
 
-instance (Zero (->) a, Zero (->) p) => ZeroT (,) (DiffP p) a where
-  zeroT = DiffP $ \_ () -> (CB.zero (), const ((), CB.zero ()))
-  {-# INLINE zeroT #-}
+instance (Zero (,) (->) a, Zero (,) (->) p) => Zero (,) (DiffP p) a where
+  zero = DiffP $ \_ () -> (CB.zero @(,) (), const ((), CB.zero @(,) ()))
+  {-# INLINE zero #-}
 
 ----------------------------------------------------------------------
 -- Wiring helpers

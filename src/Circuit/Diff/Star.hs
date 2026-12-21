@@ -36,7 +36,7 @@ module Circuit.Diff.Star
   )
 where
 
-import Circuit.Bimonoid (Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
+import Circuit.Bimonoid (Merge (..), MergeZero, Zero (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Channel (Step (..))
 import Circuit.Diff.Circuit (Diff (..), traceStarFrom)
@@ -77,7 +77,7 @@ import NumHask.Prelude
 -- __Proof obligation__: probing assumes every primitive's pullback is
 -- a genuinely linear map — true for honestly-constructed 'Diff prims.
 traceStarMatrix ::
-  (NHR.StarSemiring j, MergeZero (->) c) =>
+  (NHR.StarSemiring j, MergeZero (,) (->) c) =>
   -- | forward seed; its length is the channel dimension
   [j] ->
   -- | forward iteration count
@@ -93,7 +93,7 @@ traceStarMatrix x0 n (Diff body) = Diff $ \b ->
       -- Channel self-coupling, column i = backward probe at e_i
       zeroV = replicate dim NHA.zero
       basisVec i = [if k == i then NHM.one else NHA.zero | k <- [0 .. dim - 1]]
-      cols = [fst (backward (basisVec i, CB.zero ())) | i <- [0 .. dim - 1]]
+      cols = [fst (backward (basisVec i, CB.zero @(,) ())) | i <- [0 .. dim - 1]]
       aMat = fromLists [[col !! k | col <- cols] | k <- [0 .. dim - 1]]
       -- star A — Gaussian elimination / Warshall / Floyd–Warshall /
       -- state elimination, depending on the carrier
@@ -123,7 +123,7 @@ traceStarMatrix x0 n (Diff body) = Diff $ \b ->
 -- >>> abs (pb 1.0 - 2.0 / 0.7) < 1e-12
 -- True
 traceStarFromD ::
-  (MergeZero (->) c) =>
+  (MergeZero (,) (->) c) =>
   Double ->
   Int ->
   Diff p (Double, b) (Double, c) ->
@@ -158,7 +158,7 @@ traceStarFromD x0 n (Diff body) =
 -- >>> abs (pb2 1.0 - 1.6 / 0.85) < 1e-12
 -- True
 traceStarMatrixD ::
-  (MergeZero (->) c) =>
+  (MergeZero (,) (->) c) =>
   [Double] ->
   Int ->
   Diff p ([Double], b) ([Double], c) ->
@@ -182,14 +182,14 @@ traceStarMatrixD x0 n (Diff body) =
 -- are already pointwise pullbacks.)
 --
 -- These instances remain necessary because structural rows ('SigMerge', 'SigZero')
--- carry 'MergeT' / 'ZeroT' constraints. For 'Pullback FieldStar' at the pair
+-- carry 'Merge' / 'Zero' constraints. For 'Pullback FieldStar' at the pair
 -- tensor those constraints bottom out here. Deliberately orphan: this module is
 -- the federation seam between @circuits@ and @numhask-free@.
-instance Circuit.Bimonoid.MergeT (,) (->) FieldStar where
-  mergeT (FieldStar x, FieldStar y) = FieldStar (x + y)
+instance Circuit.Bimonoid.Merge (,) (->) FieldStar where
+  merge (FieldStar x, FieldStar y) = FieldStar (x + y)
 
-instance Circuit.Bimonoid.ZeroT (,) (->) FieldStar where
-  zeroT _ = FieldStar 0
+instance Circuit.Bimonoid.Zero (,) (->) FieldStar where
+  zero _ = FieldStar 0
 
 -- | Solve one affine body in closed form.
 --

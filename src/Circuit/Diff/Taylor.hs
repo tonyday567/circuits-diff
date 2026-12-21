@@ -46,7 +46,7 @@ module Circuit.Diff.Taylor
   )
 where
 
-import Circuit.Bimonoid (CopyT (..), DiscardT (..), MergeT (..), ZeroT (..))
+import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), Zero (..))
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff, runDiff)
 import Circuit.Diff.Jet (Jet (..), constant, variable)
@@ -158,39 +158,39 @@ instance Trace (,) (Taylor n) where
 -- Bimonoid structure for the unit and for scalar 'Double'
 -- ---------------------------------------------------------------------------
 
-instance CopyT (,) (Taylor n) () where
-  copyT = Taylor $ \VT -> VP VT VT
-  {-# INLINE copyT #-}
+instance Copy (,) (Taylor n) () where
+  copy = Taylor $ \VT -> VP VT VT
+  {-# INLINE copy #-}
 
-instance DiscardT (,) (Taylor n) () where
-  discardT = Taylor $ \VT -> VT
-  {-# INLINE discardT #-}
+instance Discard (,) (Taylor n) () where
+  discard = Taylor $ \VT -> VT
+  {-# INLINE discard #-}
 
-instance MergeT (,) (Taylor n) () where
-  mergeT = Taylor $ \(VP VT VT) -> VT
-  {-# INLINE mergeT #-}
+instance Merge (,) (Taylor n) () where
+  merge = Taylor $ \(VP VT VT) -> VT
+  {-# INLINE merge #-}
 
-instance ZeroT (,) (Taylor n) () where
-  zeroT = Taylor $ \VT -> VT
-  {-# INLINE zeroT #-}
+instance Zero (,) (Taylor n) () where
+  zero = Taylor $ \VT -> VT
+  {-# INLINE zero #-}
 
-instance CopyT (,) (Taylor n) Double where
-  copyT = Taylor $ \(VD xs) -> VP (VD xs) (VD xs)
-  {-# INLINE copyT #-}
+instance Copy (,) (Taylor n) Double where
+  copy = Taylor $ \(VD xs) -> VP (VD xs) (VD xs)
+  {-# INLINE copy #-}
 
-instance DiscardT (,) (Taylor n) Double where
-  discardT = Taylor $ \_ -> VT
-  {-# INLINE discardT #-}
+instance Discard (,) (Taylor n) Double where
+  discard = Taylor $ \_ -> VT
+  {-# INLINE discard #-}
 
-instance MergeT (,) (Taylor n) Double where
-  mergeT = Taylor $ \(VP (VD xs) (VD ys)) -> VD (addJets xs ys)
-  {-# INLINE mergeT #-}
+instance Merge (,) (Taylor n) Double where
+  merge = Taylor $ \(VP (VD xs) (VD ys)) -> VD (addJets xs ys)
+  {-# INLINE merge #-}
 
-instance (KnownNat n) => ZeroT (,) (Taylor n) Double where
-  zeroT = Taylor $ \VT -> VD (replicate (n + 1) 0)
+instance (KnownNat n) => Zero (,) (Taylor n) Double where
+  zero = Taylor $ \VT -> VD (replicate (n + 1) 0)
     where
       n = fromIntegral (natVal (Proxy :: Proxy n))
-  {-# INLINE zeroT #-}
+  {-# INLINE zero #-}
 
 -- ---------------------------------------------------------------------------
 -- Scalar primitives

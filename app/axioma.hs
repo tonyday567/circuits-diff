@@ -46,7 +46,7 @@ constD c = Diff (const (c, const 0))
 
 -- | Net computing 2*x^2 via copy, parallel squares, then add.
 quadNet :: Net (,) Diff' Double Double
-quadNet = Lift (Bm.mergeT @(,) @Diff' @Double) . widen (tensor (Lift sq) (Lift sq)) . Lift (Bm.copyT @(,) @Diff' @Double)
+quadNet = Lift (Bm.merge @(,) @Diff' @Double) . widen (tensor (Lift sq) (Lift sq)) . Lift (Bm.copy @(,) @Diff' @Double)
 
 -- | Linear feedback loop: x' = 0.3*x + 2*b, c = x + b.
 loopBody :: Diff' (Double, Double) (Double, Double)

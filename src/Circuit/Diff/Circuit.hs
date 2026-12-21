@@ -27,7 +27,7 @@ module Circuit.Diff.Circuit
   )
 where
 
-import Circuit.Bimonoid (CopyT (..), DiscardT (..), Merge, MergeT (..), MergeZero, Zero, ZeroT (..))
+import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), MergeZero, Zero (..))
 import Circuit.Bimonoid qualified as CB
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff (..), Diff', runDiff)
@@ -40,7 +40,7 @@ import NumHask.Algebra.Ring qualified as NHR
 import Prelude hiding (id, (.))
 
 -- $setup
--- >>> import Circuit.Bimonoid (Copy, copy, Merge, merge)
+-- >>> import Circuit.Bimonoid (Copy (..), Merge (..))
 -- >>> import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor)
 
 -- | 'Circuit.Category.Category' for 'Diff'.
@@ -206,30 +206,30 @@ instance Trace Either (Diff p) where
 -- | Copy in D: the pullback is 'merge' (fan-in on the backward pass).
 --
 -- >>> import Circuit.Tensor (Symmetric(..))
--- >>> import Circuit.Bimonoid (Copy, copy, Merge, merge)
+-- >>> import Circuit.Bimonoid (Copy (..), Merge (..))
 -- >>> let (_, pb) = runDiff (copy :: Diff' Int (Int, Int)) 5
 -- >>> pb (1, 2)
 -- 3
-instance (Merge (->) a) => CopyT (,) (Diff p) a where
-  copyT = Diff (\a -> ((a, a), CB.merge))
-  {-# INLINE copyT #-}
+instance (Merge (,) (->) a) => Copy (,) (Diff p) a where
+  copy = Diff (\a -> ((a, a), CB.merge))
+  {-# INLINE copy #-}
 
-instance (Zero (->) a) => DiscardT (,) (Diff p) a where
-  discardT = Diff (const ((), \() -> CB.zero ()))
-  {-# INLINE discardT #-}
+instance (Zero (,) (->) a) => Discard (,) (Diff p) a where
+  discard = Diff (const ((), \() -> CB.zero @(,) ()))
+  {-# INLINE discard #-}
 
 -- | Add in D: the pullback is 'copy' (fan-out on the backward pass).
 --
 -- >>> let (_, pb) = runDiff (merge :: Diff' (Int, Int) Int) (3, 4)
 -- >>> pb 1
 -- (1,1)
-instance (Merge (->) a) => MergeT (,) (Diff p) a where
-  mergeT = Diff (\(a, b) -> (CB.merge (a, b), \d -> (d, d)))
-  {-# INLINE mergeT #-}
+instance (Merge (,) (->) a) => Merge (,) (Diff p) a where
+  merge = Diff (\(a, b) -> (CB.merge (a, b), \d -> (d, d)))
+  {-# INLINE merge #-}
 
-instance (Zero (->) a) => ZeroT (,) (Diff p) a where
-  zeroT = Diff (\() -> (CB.zero (), const ()))
-  {-# INLINE zeroT #-}
+instance (Zero (,) (->) a) => Zero (,) (Diff p) a where
+  zero = Diff (\() -> (CB.zero @(,) (), const ()))
+  {-# INLINE zero #-}
 
 -- | Monoidal product for Diff: independent wires, no additive constraint.
 --
@@ -318,7 +318,7 @@ instance Symmetric (,) (Diff p) where
 -- affine-with-offset is a bug that this function will silently
 -- misread.
 traceStarFrom ::
-  (NHR.StarSemiring j, MergeZero (->) c) =>
+  (NHR.StarSemiring j, MergeZero (,) (->) c) =>
   -- | forward seed
   j ->
   -- | forward iteration count
@@ -331,7 +331,7 @@ traceStarFrom x0 n (Diff body) = Diff $ \b ->
       a = iterate stepFwd x0 !! n
       ((_, c), backward) = body (a, b)
       -- Probe the channel self-coupling once; star it in closed form
-      aStar = NHR.star (fst (backward (NHM.one, CB.zero ())))
+      aStar = NHR.star (fst (backward (NHM.one, CB.zero @(,) ())))
       -- Backward: exact in two more probes — no iteration
       pullback dc =
         let cdc = fst (backward (NHA.zero, dc))
@@ -374,7 +374,7 @@ traceStar = trace
 --
 -- Lives beside the lawful-but-lazy instance, not replacing it.
 traceNFrom ::
-  (MergeZero (->) a) =>
+  (MergeZero (,) (->) a) =>
   a ->
   Int ->
   Diff p (a, b) (a, c) ->
@@ -387,7 +387,7 @@ traceNFrom x0 n (Diff body) = Diff $ \b ->
       -- Backward: iterate from zero, extract result once
       pullback dc =
         let stepBwd d = fst (backward (d, dc))
-            da = iterate stepBwd (CB.zero ()) !! n
+            da = iterate stepBwd (CB.zero @(,) ()) !! n
          in snd (backward (da, dc))
    in (c, pullback)
 
@@ -406,7 +406,7 @@ traceNFrom x0 n (Diff body) = Diff $ \b ->
 -- >>> pb 1.0
 -- 7.0
 quadD :: Diff p Double Double
-quadD = CB.merge . tensor sq lin . CB.copy
+quadD = CB.merge @(,) . tensor @(,) sq lin . CB.copy @(,)
   where
     sq = Diff (\x -> (2 * x * x, \d -> 4 * x * d))
     lin = Diff (\x -> (3 * x + 5, (3 *)))

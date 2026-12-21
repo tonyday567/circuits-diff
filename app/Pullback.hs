@@ -14,7 +14,7 @@ module Pullback
   )
 where
 
-import Circuit.Bimonoid (copy, merge)
+import Circuit.Bimonoid (Copy (..), Merge (..))
 import Circuit.Category ((.))
 import Circuit.Diff.Pullback (Pullback (..), evalPullback)
 import Circuit.Net (Net, widen)
