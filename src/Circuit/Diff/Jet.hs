@@ -142,7 +142,7 @@ recipTailProcess ::
   a ->
   CP.Moore (,) ([a], [a]) (->) a a
 recipTailProcess u0 =
-  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
+  CP.Channel (uncurry step) (\ch@(vs, _) -> (ch, last vs))
   where
     step (vs, us) u =
       let k = length vs
@@ -210,7 +210,7 @@ sinCosTailProcess ::
   a ->
   CP.Moore (,) ([a], [a], [a]) (->) a (a, a)
 sinCosTailProcess _ =
-  CP.Channel (uncurry step) (\(ss, cs, _) -> ((), (last ss, last cs)))
+  CP.Channel (uncurry step) (\ch@(ss, cs, _) -> (ch, (last ss, last cs)))
   where
     step (ss, cs, us) u =
       let k = length ss
@@ -245,7 +245,7 @@ sqrtTailProcess ::
   a ->
   CP.Moore (,) ([a], [a]) (->) a a
 sqrtTailProcess u0 =
-  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
+  CP.Channel (uncurry step) (\ch@(vs, _) -> (ch, last vs))
   where
     v0 = sqrt u0
     twoV0 = v0 + v0
@@ -278,7 +278,7 @@ expTailProcess ::
   a ->
   CP.Moore (,) ([a], [a]) (->) a a
 expTailProcess _ =
-  CP.Channel (uncurry step) (\(vs, _) -> ((), last vs))
+  CP.Channel (uncurry step) (\ch@(vs, _) -> (ch, last vs))
   where
     step (vs, us) u =
       let m = length vs

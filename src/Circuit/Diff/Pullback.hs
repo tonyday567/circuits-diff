@@ -40,7 +40,7 @@ import Prelude hiding (id, (.))
 -- >>> import Circuit.Category (Category (..), (.>))
 -- >>> import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), Zero (..))
 -- >>> import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
--- >>> import Circuit.Tensor (Symmetric (..), SemiTensor (..), Tensor, Unital (..))
+-- >>> import Circuit.Tensor (Symmetric (..), SemiTensor (..), Tensor, Unit, Unital (..))
 -- >>> import Circuit.Net (Net)
 -- >>> import Circuit.Syntax (Syntax (Lift))
 -- >>> import Prelude hiding (id, (.))
@@ -134,7 +134,7 @@ instance Trace (,) Pullback where
 --
 -- >>> runPullback (copy :: Pullback Int (Int, Int)) 3
 -- (3,3)
--- >>> runPullback (discard :: Pullback Int ()) 5
+-- >>> runPullback (discard @(,) :: Pullback Int ()) 5
 -- ()
 instance Copy (,) Pullback a where
   copy = Pullback (\b -> (b, b))
@@ -151,7 +151,7 @@ instance Discard (,) Pullback a where
 --
 -- >>> runPullback (merge :: Pullback (Int, Int) Int) (1, 2)
 -- 3
--- >>> runPullback (zero :: Pullback () Int) ()
+-- >>> runPullback (zero @(,) :: Pullback () Int) ()
 -- 0
 instance (Merge (,) (->) a) => Merge (,) Pullback a where
   merge = Pullback (\(b1, b2) -> merge (b1, b2))
