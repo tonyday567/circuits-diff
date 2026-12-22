@@ -36,7 +36,7 @@ module Circuit.Diff.Jet
   )
 where
 
-import Circuit.Channel qualified as CP (Channel (..), Moore, scanM)
+import Circuit.Channel qualified as CP (Channel (..), Moore, scan)
 import Circuit.Diff (Diff, runDiff)
 import NumHask.Algebra.Additive (Additive (..), Subtractive (..), sum)
 import NumHask.Algebra.Field (ExpField (..), TrigField (..))
@@ -160,7 +160,7 @@ recipSeries ::
   a ->
   [a] ->
   [a]
-recipSeries u0 us = recip u0 : drop 1 (CP.scanM ([recip u0], []) (recipTailProcess u0) us)
+recipSeries u0 us = recip u0 : drop 1 (CP.scan ([recip u0], []) (recipTailProcess u0) us)
 
 instance
   (Additive a, Subtractive a, Multiplicative a, Divisive a) =>
@@ -230,7 +230,7 @@ sinCosSeries ::
   [a] ->
   (Jet a, Jet a)
 sinCosSeries u0 us =
-  let pairs = (sin u0, cos u0) : drop 1 (CP.scanM ([sin u0], [cos u0], []) (sinCosTailProcess u0) us)
+  let pairs = (sin u0, cos u0) : drop 1 (CP.scan ([sin u0], [cos u0], []) (sinCosTailProcess u0) us)
       (ss, cs) = unzip pairs
    in (Jet ss, Jet cs)
 
@@ -262,7 +262,7 @@ sqrtSeries ::
   a ->
   [a] ->
   [a]
-sqrtSeries u0 us = sqrt u0 : drop 1 (CP.scanM ([sqrt u0], []) (sqrtTailProcess u0) us)
+sqrtSeries u0 us = sqrt u0 : drop 1 (CP.scan ([sqrt u0], []) (sqrtTailProcess u0) us)
 
 instance (FromInteger a) => FromInteger (Jet a) where
   fromInteger n = Jet [fromInteger n]
@@ -298,7 +298,7 @@ expSeries ::
   a ->
   [a] ->
   [a]
-expSeries u0 us = exp u0 : drop 1 (CP.scanM ([exp u0], []) (expTailProcess u0) us)
+expSeries u0 us = exp u0 : drop 1 (CP.scan ([exp u0], []) (expTailProcess u0) us)
 
 instance (Subtractive a, Divisive a, ExpField a, FromInteger a) => ExpField (Jet a) where
   exp (Jet []) = Jet []
