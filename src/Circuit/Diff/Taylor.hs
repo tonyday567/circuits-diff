@@ -51,7 +51,7 @@ import Circuit.Category (Category (..))
 import Circuit.Diff (Diff, runDiff)
 import Circuit.Diff.Jet (Jet (..), constant, variable)
 import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor, Unital (..))
-import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
+import Circuit.Trace (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
 import Data.Proxy (Proxy (..))
 import GHC.TypeNats (KnownNat, Nat, natVal, someNatVal)
 import NumHask.Algebra.Additive qualified as NA

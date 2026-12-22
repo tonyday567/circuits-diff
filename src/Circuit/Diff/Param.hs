@@ -43,7 +43,7 @@ import Circuit.Bimonoid qualified as CB
 import Circuit.Category (Category (..))
 import Circuit.Diff (Diff (..), runDiff)
 import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor, Unital (..))
-import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
+import Circuit.Trace (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
 import Prelude hiding (id, (.))
 
 -- $setup

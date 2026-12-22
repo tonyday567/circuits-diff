@@ -32,14 +32,14 @@ import Circuit.Category (Category (..))
 import Circuit.Net (Net)
 import Circuit.Syntax (run)
 import Circuit.Tensor (SemiTensor (..), Symmetric (..), Tensor, Unital (..))
-import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
+import Circuit.Trace (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
 import Data.Bifunctor
 import Prelude hiding (id, (.))
 
 -- $setup
 -- >>> import Circuit.Category (Category (..), (.>))
 -- >>> import Circuit.Bimonoid (Copy (..), Discard (..), Merge (..), Zero (..))
--- >>> import Circuit.Traced (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
+-- >>> import Circuit.Trace (Assoc (..), OuterSwap (..), Strength (..), Trace (..))
 -- >>> import Circuit.Tensor (Symmetric (..), SemiTensor (..), Tensor, Unit, Unital (..))
 -- >>> import Circuit.Net (Net)
 -- >>> import Circuit.Syntax (Syntax (Lift))
@@ -169,7 +169,7 @@ instance (Zero (,) (->) a) => Zero (,) Pullback a where
 --
 -- The load-bearing claim is the chain rule under feedback: the cotangent
 -- of a composite is the composite of the cotangents — including through a
--- 'Trace' feedback loop, where 'Circuit.Traced.trace' defines the lazy knot
+-- 'Trace' feedback loop, where 'Circuit.Trace.trace' defines the lazy knot
 -- @let ~(dx, db) = f (dx, dc) in db@. Termination of that knot depends on the
 -- result's demand path, not merely on whether the channel self-coupling is
 -- nonzero; the pullback tests in @circuits-diff-axioma@ pin the productive,
